@@ -1,5 +1,3 @@
-from datetime import datetime
-from operator import index
 from flask_login import UserMixin
 from sqlalchemy import func
 from . import db, login_manager, bcrypt
@@ -19,8 +17,8 @@ class User(db.Model, UserMixin):
     created_at = db.Column(db.DateTime, server_default=func.now(), nullable=False)
 
     # 1対多: User(1) - Post(*), User(1) - Comment(*)
-    posts = db.relationship('Post', back_polulates='author', cascade='all, delete-orphan')
-    comments = db.relationship('Comment', back_polulates='author', cascade='all, delete-orphan')
+    posts = db.relationship('Post', back_populates='author', cascade='all, delete-orphan')
+    comments = db.relationship('Comment', back_populates='author', cascade='all, delete-orphan')
 
     def set_password(self, password: str) -> None:
         self.password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
@@ -41,7 +39,7 @@ class Category(db.Model):
     name = db.Column(db.String(32), unique=True, nullable=False, index=True)
 
     # 1対多: Category(1) - Post(*)
-    posts = db.relationship('Post', back_polulates='category', cascade='all, delete')
+    posts = db.relationship('Post', back_populates='category', cascade='all, delete')
 
     def __repr__(self):
         return f'<Category {self.name}>'
@@ -51,7 +49,7 @@ class Tag(db.Model):
     name = db.Column(db.String(32), unique=True, nullable=False, index=True)
 
     # 多対多: Tag(*) - Post(*)
-    posts = db.relationship('Post', secondary=post_tags, back_polulates='tags')
+    posts = db.relationship('Post', secondary=post_tags, back_populates='tags')
 
     def __repr__(self) -> str:
         return f'<Tag {self.name}>'
@@ -70,10 +68,10 @@ class Post(db.Model):
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'), nullable=True)
 
     # リレーション
-    author = db.relationship('User', back_polulates='posts')
-    category = db.relationship('Category', back_polulates='posts')
-    comments = db.relationship('Comment', back_polulates='post', cascade='all, delete-orphan')
-    tags = db.relationship('Tag', secondary=post_tags, back_polulates='posts')
+    author = db.relationship('User', back_populates='posts')
+    category = db.relationship('Category', back_populates='posts')
+    comments = db.relationship('Comment', back_populates='post', cascade='all, delete-orphan')
+    tags = db.relationship('Tag', secondary=post_tags, back_populates='posts')
 
     def __repr__(self) -> str:
         return f'<Post {self.title}>'
@@ -89,8 +87,8 @@ class Comment(db.Model):
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
 
     # リレーション
-    author = db.relationship('User', back_polulates='comments')
-    post = db.relationship('Post', back_polulates='comments')
+    author = db.relationship('User', back_populates='comments')
+    post = db.relationship('Post', back_populates='comments')
 
     def __repr__(self) -> str:
         return f'<Comment {self.id}>'
