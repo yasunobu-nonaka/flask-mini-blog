@@ -49,9 +49,13 @@ def create_app(config_class=Config):
     app.register_blueprint(posts.bp)
     app.register_blueprint(comments.bp)
 
-    with app.app_context():
-        # データベーステーブルを作成（既に存在する場合は何もしない）
-        db.create_all()
+    # モデルのインポート（Flask-Migrateがモデルを認識するために必要）
+    from app import models
+
+    # 注意: db.create_all() はマイグレーションを使う場合は不要です
+    # テーブル作成は flask db upgrade コマンドで行います
+    # with app.app_context():
+    #     db.create_all()
 
     return app
 
